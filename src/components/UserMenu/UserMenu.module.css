@@ -1,0 +1,88 @@
+.wrap {
+  position: relative;
+}
+
+.placeholder {
+  display: inline-block;
+  width: 32px;
+  height: 32px;
+}
+
+.avatarBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: none;
+  border: none;
+  color: var(--color-cream);
+  padding: 4px;
+  border-radius: var(--radius-pill);
+}
+
+.avatarBtn:hover {
+  background: rgba(255, 200, 61, 0.15);
+}
+
+.avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 2px solid var(--color-yellow);
+  object-fit: cover;
+  display: grid;
+  place-items: center;
+  background: var(--color-pink);
+  color: var(--color-ink);
+}
+
+/* 手機版只顯示大頭貼，名字太長會擠 */
+.name {
+  display: none;
+}
+
+.menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  min-width: 200px;
+  background: var(--color-white);
+  color: var(--color-ink);
+  border-radius: var(--radius);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+}
+
+.email {
+  font-size: 13px;
+  color: var(--color-gray);
+  padding: 4px 8px 8px;
+  border-bottom: 1px solid rgba(34, 34, 34, 0.1);
+  margin-bottom: 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.item {
+  text-align: left;
+  background: none;
+  border: none;
+  padding: 8px;
+  border-radius: 8px;
+  color: var(--color-ink);
+}
+
+.item:hover {
+  background: var(--color-cream);
+}
+
+@media (min-width: 768px) {
+  .name {
+    display: inline;
+    max-width: 120px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}

@@ -1,0 +1,46 @@
+.tab {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 100;
+  height: var(--tab-height);
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  background: var(--color-white);
+  border-top: 1px solid rgba(34, 34, 34, 0.1);
+  /* iPhone 底部橫條的安全距離 */
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  color: var(--color-gray);
+  transition: color 0.2s, transform 0.15s;
+}
+
+.item:active {
+  transform: scale(0.92);
+}
+
+.label {
+  font-size: 12px;
+  line-height: 1.2;
+}
+
+/* 目前所在頁面：圖示和文字變深色，上方加一條黃色線 */
+.active {
+  color: var(--color-ink);
+  box-shadow: inset 0 3px 0 var(--color-yellow);
+}
+
+/* 桌機版不需要底部 tab */
+@media (min-width: 768px) {
+  .tab {
+    display: none;
+  }
+}

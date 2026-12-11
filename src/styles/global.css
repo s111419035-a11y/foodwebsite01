@@ -1,0 +1,104 @@
+/* ===== 設計規範（企劃書 C｜設計概念）=====
+   色相只有三種：黃、棕、粉；黑、灰、米白是中性色
+   字型兩種：Huninn（標題）、Noto Sans TC（內文）
+   字級三種：大標、中標、內文 */
+:root {
+  /* 色彩 */
+  --color-yellow: #ffc83d;
+  --color-brown: #8b5e3c;
+  --color-pink: #f4a3a8;
+  --color-ink: #222222;
+  --color-cream: #fff8e7;
+  --color-gray: #9a9a9a;
+  --color-white: #ffffff;
+
+  /* 字型 */
+  --font-title: 'Huninn', 'Noto Sans TC', sans-serif;
+  --font-body: 'Noto Sans TC', sans-serif;
+
+  /* 字級（手機版） */
+  --fs-lg: 24px;
+  --fs-md: 18px;
+  --fs-body: 15px;
+
+  /* 間距與圓角 */
+  --space-1: 8px;
+  --space-2: 16px;
+  --space-3: 24px;
+  --space-4: 32px;
+  --radius: 16px;
+  --radius-pill: 999px;
+
+  /* 版面 */
+  --nav-height: 56px;
+  --tab-height: 64px;
+  --max-width: 1120px;
+}
+
+/* 桌機版字級：斷點 768px */
+@media (min-width: 768px) {
+  :root {
+    --fs-lg: 32px;
+    --fs-md: 20px;
+    --fs-body: 16px;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-body);
+  font-size: var(--fs-body);
+  line-height: 1.6;
+  color: var(--color-ink);
+  background: var(--color-cream);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-title);
+  font-weight: 400;
+  line-height: 1.3;
+  margin: 0;
+}
+
+h1 {
+  font-size: var(--fs-lg);
+}
+
+h2,
+h3 {
+  font-size: var(--fs-md);
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+/* 鍵盤操作時看得到焦點框（易用性） */
+:focus-visible {
+  outline: 3px solid var(--color-brown);
+  outline-offset: 2px;
+}

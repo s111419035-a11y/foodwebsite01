@@ -1,0 +1,125 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.hero {
+  background: var(--color-yellow);
+  border-radius: var(--radius);
+  padding: var(--space-4) var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.heroText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  text-align: center;
+}
+
+.sub {
+  color: var(--color-ink);
+}
+
+.actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.primary,
+.secondary {
+  padding: 10px var(--space-3);
+  border-radius: var(--radius-pill);
+  border: 2px solid var(--color-ink);
+  transition: transform 0.15s, background 0.2s, color 0.2s;
+}
+
+.primary {
+  background: var(--color-ink);
+  color: var(--color-yellow);
+}
+
+.secondary {
+  background: transparent;
+}
+
+.primary:hover,
+.secondary:hover {
+  transform: translateY(-2px);
+}
+
+.secondary:hover {
+  background: var(--color-ink);
+  color: var(--color-yellow);
+}
+
+.heroArt {
+  min-height: 160px;
+  border-radius: var(--radius);
+  background: var(--color-cream);
+  display: grid;
+  place-items: center;
+  color: var(--color-gray);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* 手機：2×2 格子；桌機：一排四個 */
+.areaGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-1);
+}
+
+.areaCard {
+  background: var(--color-white);
+  border: 2px solid transparent;
+  border-radius: var(--radius);
+  padding: var(--space-2);
+  font-size: var(--fs-body);
+  transition: border-color 0.2s, transform 0.15s;
+}
+
+.areaCard:hover {
+  border-color: var(--color-yellow);
+  transform: translateY(-2px);
+}
+
+.placeholder {
+  color: var(--color-gray);
+}
+
+@media (min-width: 768px) {
+  .hero {
+    flex-direction: row;
+    align-items: center;
+    padding: var(--space-4);
+  }
+
+  .heroText {
+    flex: 1;
+    text-align: left;
+  }
+
+  .actions {
+    justify-content: flex-start;
+  }
+
+  .heroArt {
+    flex: 0 0 280px;
+    min-height: 200px;
+  }
+
+  .areaGrid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
