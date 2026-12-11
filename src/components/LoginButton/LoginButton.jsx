@@ -14,6 +14,7 @@ export default function LoginButton({ variant = 'nav' }) {
     try {
       await loginWithGoogle()
     } catch (err) {
+           console.error('登入錯誤：', err.code, err) // 在 Console 印出真正的錯誤原因
       setError(loginErrorMessage(err))
     } finally {
       setLoading(false)
