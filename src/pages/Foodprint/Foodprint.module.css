@@ -55,3 +55,70 @@
     grid-template-columns: repeat(2, 1fr);
   }
 }
+
+/* 清單（收藏、打卡） */
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 8px 0;
+  border-bottom: 1px solid var(--color-cream);
+}
+
+.itemName {
+  flex: 1;
+  min-width: 0;
+}
+
+a.itemName:hover,
+.link {
+  color: var(--color-brown);
+  text-decoration: underline;
+}
+
+.remove {
+  border: none;
+  background: none;
+  color: var(--color-gray);
+  padding: 4px 8px;
+}
+
+.remove:hover {
+  color: var(--color-ink);
+}
+
+/* 解鎖進度條 */
+.progressList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.progressLabel {
+  display: flex;
+  justify-content: space-between;
+}
+
+.bar {
+  height: 10px;
+  border-radius: var(--radius-pill);
+  background: var(--color-cream);
+  overflow: hidden;
+}
+
+.barFill {
+  height: 100%;
+  background: var(--color-yellow);
+  border-radius: var(--radius-pill);
+}

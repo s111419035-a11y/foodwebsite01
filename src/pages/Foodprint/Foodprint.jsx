@@ -1,13 +1,24 @@
 import { useSelector } from 'react-redux'
+import { Link } from 'react-router-dom'
+import { motion } from 'framer-motion'
 import LoginButton from '../../components/LoginButton/LoginButton'
+import { shops, areaNames } from '../../data/shops'
+import { googleMapsUrl } from '../../utils/mapHelpers'
+import { useCheckins, useFavorites, useToggleFavorite } from '../../hooks/useFoodprint'
 import styles from './Foodprint.module.css'
 
-const sections = [
-  { title: '我的收藏', text: '在美食地圖按愛心收藏的店家' },
-  { title: '打卡紀錄', text: '吃過的店家與日期' },
-  { title: '地圖解鎖進度', text: '四個區域各解鎖了幾家' },
-  { title: '我的評論與揪團', text: '寫過的評論、發起與加入的揪團' },
-]
+// 用店家 id 找店家資料
+const shopById = Object.fromEntries(shops.map((s) => [s.id, s]))
+
+// 日期顯示成「12/13 19:30」
+function formatDate(date) {
+  return date.toLocaleString('zh-TW', {
+    month: 'numeric',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  })
+}
 
 export default function Foodprint() {
   const user = useSelector((state) => state.user.current)
@@ -42,13 +53,118 @@ export default function Foodprint() {
       </header>
 
       <div className={styles.grid}>
-        {sections.map((s) => (
-          <section key={s.title} className={styles.card}>
-            <h2>{s.title}</h2>
-            <p className={styles.note}>{s.text}（接上資料庫後顯示）</p>
-          </section>
-        ))}
+        <Progress />
+        <Favorites />
+        <Checkins />
+        <section className={styles.card}>
+          <h2>我的評論與揪團</h2>
+          <p className={styles.note}>評論和揪團功能完成後顯示在這裡</p>
+        </section>
       </div>
     </div>
+  )
+}
+
+// 地圖解鎖進度：每一區打卡過幾家 / 總共幾家
+function Progress() {
+  const { checkins, isLoading, isError } = useCheckins()
+  const visited = new Set(checkins.map((c) => c.shopId)) // Set 會自動去掉重複的店
+
+  return (
+    <section className={styles.card}>
+      <h2>地圖解鎖進度</h2>
+      {isLoading && <p className={styles.note}>讀取中…</p>}
+      {isError && <p className={styles.note}>讀取失敗，請重新整理再試一次</p>}
+      {!isLoading && !isError && (
+        <ul className={styles.progressList}>
+          {Object.entries(areaNames).map(([areaId, name]) => {
+            const areaShops = shops.filter((s) => s.area === areaId)
+            const done = areaShops.filter((s) => visited.has(s.id)).length
+            const percent = Math.round((done / areaShops.length) * 100)
+            return (
+              <li key={areaId}>
+                <div className={styles.progressLabel}>
+                  <span>{name}</span>
+                  <span className={styles.note}>
+                    {done} / {areaShops.length} 家
+                  </span>
+                </div>
+                <div className={styles.bar} aria-hidden="true">
+                  {/* 進度條從 0 長到目前的百分比 */}
+                  <motion.div
+                    className={styles.barFill}
+                    initial={{ width: 0 }}
+                    animate={{ width: `${percent}%` }}
+                    transition={{ duration: 0.8 }}
+                  />
+                </div>
+              </li>
+            )
+          })}
+        </ul>
+      )}
+    </section>
+  )
+}
+
+// 我的收藏
+function Favorites() {
+  const { favorites, isLoading, isError } = useFavorites()
+  const toggleFavorite = useToggleFavorite()
+  const list = favorites.map((id) => shopById[id]).filter(Boolean)
+
+  return (
+    <section className={styles.card}>
+      <h2>我的收藏（{list.length}）</h2>
+      {isLoading && <p className={styles.note}>讀取中…</p>}
+      {isError && <p className={styles.note}>讀取失敗，請重新整理再試一次</p>}
+      {!isLoading && !isError && list.length === 0 && (
+        <p className={styles.note}>
+          還沒有收藏，去 <Link to="/map" className={styles.link}>美食地圖</Link> 點開店家按「♡ 收藏」
+        </p>
+      )}
+      <ul className={styles.list}>
+        {list.map((shop) => (
+          <li key={shop.id} className={styles.item}>
+            <a href={googleMapsUrl(shop)} target="_blank" rel="noreferrer" className={styles.itemName}>
+              {shop.name}
+            </a>
+            <span className={styles.note}>{areaNames[shop.area]}</span>
+            <button
+              type="button"
+              className={styles.remove}
+              aria-label={`取消收藏 ${shop.name}`}
+              onClick={() => toggleFavorite.mutate({ shopId: shop.id, isFavorite: true })}
+            >
+              ✕
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+// 打卡紀錄（最近 10 筆）
+function Checkins() {
+  const { checkins, isLoading, isError } = useCheckins()
+
+  return (
+    <section className={styles.card}>
+      <h2>打卡紀錄（{checkins.length}）</h2>
+      {isLoading && <p className={styles.note}>讀取中…</p>}
+      {isError && <p className={styles.note}>讀取失敗，請重新整理再試一次</p>}
+      {!isLoading && !isError && checkins.length === 0 && (
+        <p className={styles.note}>還沒有打卡，吃完記得在店家卡片按「📍 打卡」</p>
+      )}
+      <ul className={styles.list}>
+        {checkins.slice(0, 10).map((c) => (
+          <li key={c.id} className={styles.item}>
+            <span className={styles.itemName}>{shopById[c.shopId]?.name ?? '已移除的店家'}</span>
+            <span className={styles.note}>{formatDate(c.date)}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
   )
 }

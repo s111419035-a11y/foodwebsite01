@@ -1,0 +1,38 @@
+.wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+}
+
+.btn {
+  padding: 6px 16px;
+  border-radius: var(--radius-pill);
+  border: 2px solid var(--color-ink);
+  background: var(--color-white);
+  color: var(--color-ink);
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+/* 已收藏：粉紅色愛心 */
+.on {
+  background: var(--color-pink);
+  border-color: var(--color-pink);
+}
+
+.hint {
+  color: var(--color-gray);
+  font-size: 14px;
+}
+
+.error {
+  flex-basis: 100%;
+  color: #c0392b;
+  font-size: 14px;
+  text-align: center;
+}

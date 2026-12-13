@@ -4,6 +4,8 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { setArea, setCategory } from '../../store/filterSlice'
 import { shops, areaNames, categoryNames } from '../../data/shops'
 import { googleMapsUrl } from '../../utils/mapHelpers'
+import { useFavorites } from '../../hooks/useFoodprint'
+import FoodprintButtons from '../../components/FoodprintButtons/FoodprintButtons'
 import styles from './Random.module.css'
 
 // 豬豬吵架時隨機說的台詞
@@ -29,6 +31,10 @@ export default function Random() {
   const [phase, setPhase] = useState('askCategory')
   const [result, setResult] = useState(null) // 抽到的店
   const [excluded, setExcluded] = useState([]) // 按過「這間不要」的店家 id
+  const [onlyFav, setOnlyFav] = useState(false) // 是否只抽收藏的店
+
+  // 登入後才有收藏（沒登入時是空陣列）
+  const { favorites } = useFavorites()
   const timerRef = useRef(null)
 
   // 使用者在系統設定「減少動態效果」時，吵架時間縮短（易用性）
@@ -36,11 +42,13 @@ export default function Random() {
   const fightTime = reduceMotion ? 300 : 2200
 
   // 算出某個條件下有幾家店（沒被排除的）
-  const countShops = (cat, ar) =>
+  // fav：是否只算收藏的店
+  const countShops = (cat, ar, fav = onlyFav) =>
     shops.filter(
       (shop) =>
         (cat === 'all' || shop.category === cat) &&
         (ar === 'all' || shop.area === ar) &&
+        (!fav || favorites.includes(shop.id)) &&
         !excluded.includes(shop.id),
     )
 
@@ -62,8 +70,17 @@ export default function Random() {
     }, fightTime)
   }
 
+  // 第一題選「只抽我的收藏」：不用再問區域，直接開抽
+  const chooseFavorites = () => {
+    setOnlyFav(true)
+    dispatch(setCategory('all'))
+    dispatch(setArea('all'))
+    draw(countShops('all', 'all', true))
+  }
+
   // 第一題：選類別
   const chooseCategory = (id) => {
+    setOnlyFav(false)
     dispatch(setCategory(id))
     setPhase('askArea')
   }
@@ -84,6 +101,7 @@ export default function Random() {
   // 重新選條件：回到第一題，排除清單也清空
   const restart = () => {
     setExcluded([])
+    setOnlyFav(false)
     setResult(null)
     setPhase('askCategory')
   }
@@ -106,9 +124,17 @@ export default function Random() {
               options={categoryOptions.map(([id, name]) => ({
                 id,
                 name,
-                count: countShops(id, 'all').length,
+                count: countShops(id, 'all', false).length,
               }))}
               onChoose={chooseCategory}
+              // 登入而且有收藏才出現「只抽我的收藏」
+              extra={
+                favorites.length > 0 && {
+                  name: '♥ 只抽我的收藏',
+                  count: countShops('all', 'all', true).length,
+                  onClick: chooseFavorites,
+                }
+              }
             />
           )}
 
@@ -120,7 +146,7 @@ export default function Random() {
               options={areaOptions.map(([id, name]) => ({
                 id,
                 name,
-                count: countShops(category, id).length,
+                count: countShops(category, id, false).length,
               }))}
               onChoose={chooseArea}
               onBack={() => setPhase('askCategory')}
@@ -160,6 +186,7 @@ export default function Random() {
               >
                 在 Google Maps 開啟
               </a>
+              <FoodprintButtons shopId={result.id} />
             </motion.div>
           )}
         </AnimatePresence>
@@ -188,8 +215,12 @@ export default function Random() {
       {/* 系統狀態能見度：讓使用者知道目前條件和排除了幾家 */}
       {phase === 'result' && (
         <p className={styles.status}>
-          {category === 'all' ? '全部類別' : categoryNames[category]}・
-          {area === 'all' ? '全部區域' : areaNames[area]}・剩 {candidates.length} 家
+          {onlyFav
+            ? '我的收藏'
+            : `${category === 'all' ? '全部類別' : categoryNames[category]}・${
+                area === 'all' ? '全部區域' : areaNames[area]
+              }`}
+          ・剩 {candidates.length} 家
           {excluded.length > 0 && `（已排除 ${excluded.length} 家）`}
         </p>
       )}
@@ -198,7 +229,8 @@ export default function Random() {
 }
 
 // 問題卡：一個標題加一排選項按鈕，每個選項旁邊標出有幾家店
-function Question({ step, title, options, onChoose, onBack }) {
+// extra：額外的特別選項（例如「只抽我的收藏」），沒有就不顯示
+function Question({ step, title, options, onChoose, onBack, extra }) {
   return (
     <motion.div
       className={styles.question}
@@ -226,6 +258,17 @@ function Question({ step, title, options, onChoose, onBack }) {
             <span className={styles.count}>{opt.count} 家</span>
           </button>
         ))}
+        {extra && (
+          <button
+            type="button"
+            className={`${styles.option} ${styles.favOption}`}
+            onClick={extra.onClick}
+            disabled={extra.count === 0}
+          >
+            {extra.name}
+            <span className={styles.count}>{extra.count} 家</span>
+          </button>
+        )}
       </div>
       {onBack && (
         <button type="button" className={styles.textBtn} onClick={onBack}>
