@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { useSelector } from 'react-redux'
+import { useEffect, useRef, useState } from 'react'
+import { useDispatch, useSelector } from 'react-redux'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
-import FilterBar from '../../components/FilterBar/FilterBar'
+import { setArea, setCategory } from '../../store/filterSlice'
 import { shops, areaNames, categoryNames } from '../../data/shops'
 import { googleMapsUrl } from '../../utils/mapHelpers'
 import styles from './Random.module.css'
@@ -15,13 +15,18 @@ function pickOne(list) {
   return list[Math.floor(Math.random() * list.length)]
 }
 
+// 兩個問題的選項（'all' 代表都可以）
+const categoryOptions = [...Object.entries(categoryNames), ['all', '都可以']]
+const areaOptions = [...Object.entries(areaNames), ['all', '都可以']]
+
 // 「吃什麼？」抽店頁
-// 流程（phase）：idle 還沒抽 → fighting 天使豬與惡魔豬吵架 → result 聖廚公布結果
+// 流程（phase）：askCategory 問想吃什麼 → askArea 問在哪一區 → fighting 豬豬吵架 → result 聖廚公布結果
 export default function Random() {
-  // 分類、區域跟美食地圖共用同一份 Redux 篩選條件
+  // 選的類別、區域存在 Redux，跟美食地圖共用（抽完去地圖頁也會是同樣的篩選）
+  const dispatch = useDispatch()
   const { category, area } = useSelector((state) => state.filter)
 
-  const [phase, setPhase] = useState('idle')
+  const [phase, setPhase] = useState('askCategory')
   const [result, setResult] = useState(null) // 抽到的店
   const [excluded, setExcluded] = useState([]) // 按過「這間不要」的店家 id
   const timerRef = useRef(null)
@@ -30,25 +35,24 @@ export default function Random() {
   const reduceMotion = useReducedMotion()
   const fightTime = reduceMotion ? 300 : 2200
 
-  // 符合條件、而且沒被排除的店家
-  const candidates = useMemo(
-    () =>
-      shops.filter(
-        (shop) =>
-          (category === 'all' || shop.category === category) &&
-          (area === 'all' || shop.area === area) &&
-          !excluded.includes(shop.id),
-      ),
-    [category, area, excluded],
-  )
+  // 算出某個條件下有幾家店（沒被排除的）
+  const countShops = (cat, ar) =>
+    shops.filter(
+      (shop) =>
+        (cat === 'all' || shop.category === cat) &&
+        (ar === 'all' || shop.area === ar) &&
+        !excluded.includes(shop.id),
+    )
+
+  // 目前條件下可以抽的店家
+  const candidates = countShops(category, area)
 
   // 離開頁面時把計時器清掉，避免更新已經關掉的頁面
   useEffect(() => () => clearTimeout(timerRef.current), [])
 
   // 開始抽：先讓豬豬吵一下，時間到再公布結果
-  // skipIds：這次要額外排除的店。按「這間不要」時傳入，因為 setExcluded 要等畫面更新後才生效
-  const draw = (skipIds = []) => {
-    const pool = candidates.filter((shop) => !skipIds.includes(shop.id))
+  // pool：要抽的店家清單（不傳就用目前的 candidates）
+  const draw = (pool = candidates) => {
     if (pool.length === 0) return
     setPhase('fighting')
     clearTimeout(timerRef.current)
@@ -58,57 +62,69 @@ export default function Random() {
     }, fightTime)
   }
 
+  // 第一題：選類別
+  const chooseCategory = (id) => {
+    dispatch(setCategory(id))
+    setPhase('askArea')
+  }
+
+  // 第二題：選區域，選完馬上開抽
+  // 這裡直接用 id 算清單，因為 dispatch 後 Redux 的值要等下一次畫面更新才會變
+  const chooseArea = (id) => {
+    dispatch(setArea(id))
+    draw(countShops(category, id))
+  }
+
   // 這間不要：加進排除清單，馬上再抽一次
   const skip = () => {
     setExcluded((list) => [...list, result.id])
-    draw([result.id])
+    draw(candidates.filter((shop) => shop.id !== result.id))
   }
 
-  // 清空排除清單，所有店家重新加入
-  const resetExcluded = () => {
+  // 重新選條件：回到第一題，排除清單也清空
+  const restart = () => {
     setExcluded([])
-    setPhase('idle')
     setResult(null)
+    setPhase('askCategory')
   }
-
-  const noShops = candidates.length === 0
 
   return (
     <div className={styles.page}>
       <header className={styles.header}>
         <h1>吃什麼？</h1>
-        <p className={styles.sub}>選好類別和區域，讓天使豬和惡魔豬幫你決定</p>
+        <p className={styles.sub}>回答兩個問題，讓天使豬和惡魔豬幫你決定</p>
       </header>
-
-      <FilterBar count={candidates.length} />
-
-      {excluded.length > 0 && (
-        <p className={styles.excludedNote}>
-          已排除 {excluded.length} 家
-          <button type="button" className={styles.textBtn} onClick={resetExcluded}>
-            全部加回來
-          </button>
-        </p>
-      )}
 
       {/* 舞台：依照 phase 換成不同畫面，AnimatePresence 讓切換時有淡入淡出 */}
       <section className={styles.stage} aria-live="polite">
         <AnimatePresence mode="wait">
-          {phase === 'idle' && (
-            <motion.div
-              key="idle"
-              className={styles.idle}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-            >
-              <div className={styles.pigs} aria-hidden="true">
-                <span className={styles.pig}>😇🐷</span>
-                <span className={styles.vs}>VS</span>
-                <span className={styles.pig}>😈🐷</span>
-              </div>
-              <p>{noShops ? '這個條件沒有店家，換個類別或區域試試' : '準備好了就按下面的按鈕！'}</p>
-            </motion.div>
+          {phase === 'askCategory' && (
+            <Question
+              key="askCategory"
+              step="1 / 2"
+              title="今天想吃什麼？"
+              options={categoryOptions.map(([id, name]) => ({
+                id,
+                name,
+                count: countShops(id, 'all').length,
+              }))}
+              onChoose={chooseCategory}
+            />
+          )}
+
+          {phase === 'askArea' && (
+            <Question
+              key="askArea"
+              step="2 / 2"
+              title="要去哪一區？"
+              options={areaOptions.map(([id, name]) => ({
+                id,
+                name,
+                count: countShops(category, id).length,
+              }))}
+              onChoose={chooseArea}
+              onBack={() => setPhase('askCategory')}
+            />
           )}
 
           {phase === 'fighting' && <Fight key="fight" />}
@@ -149,33 +165,74 @@ export default function Random() {
         </AnimatePresence>
       </section>
 
-      <div className={styles.actions}>
-        {phase === 'result' ? (
-          <>
-            <button type="button" className={styles.primary} onClick={() => draw()}>
-              再抽一次
-            </button>
-            <button
-              type="button"
-              className={styles.secondary}
-              onClick={skip}
-              disabled={candidates.length <= 1}
-            >
-              這間不要
-            </button>
-          </>
-        ) : (
+      {/* 抽完才出現的按鈕 */}
+      {phase === 'result' && (
+        <div className={styles.actions}>
+          <button type="button" className={styles.primary} onClick={() => draw()}>
+            再抽一次
+          </button>
           <button
             type="button"
-            className={styles.primary}
-            onClick={() => draw()}
-            disabled={phase === 'fighting' || noShops}
+            className={styles.secondary}
+            onClick={skip}
+            disabled={candidates.length <= 1}
           >
-            {phase === 'fighting' ? '豬豬吵架中…' : '開始抽店'}
+            這間不要
           </button>
-        )}
-      </div>
+          <button type="button" className={styles.textBtn} onClick={restart}>
+            重新選條件
+          </button>
+        </div>
+      )}
+
+      {/* 系統狀態能見度：讓使用者知道目前條件和排除了幾家 */}
+      {phase === 'result' && (
+        <p className={styles.status}>
+          {category === 'all' ? '全部類別' : categoryNames[category]}・
+          {area === 'all' ? '全部區域' : areaNames[area]}・剩 {candidates.length} 家
+          {excluded.length > 0 && `（已排除 ${excluded.length} 家）`}
+        </p>
+      )}
     </div>
+  )
+}
+
+// 問題卡：一個標題加一排選項按鈕，每個選項旁邊標出有幾家店
+function Question({ step, title, options, onChoose, onBack }) {
+  return (
+    <motion.div
+      className={styles.question}
+      initial={{ opacity: 0, x: 40 }}
+      animate={{ opacity: 1, x: 0 }}
+      exit={{ opacity: 0, x: -40 }}
+    >
+      <div className={styles.pigs} aria-hidden="true">
+        <span className={styles.pig}>😇🐷</span>
+        <span className={styles.vs}>VS</span>
+        <span className={styles.pig}>😈🐷</span>
+      </div>
+      <p className={styles.step}>{step}</p>
+      <h2>{title}</h2>
+      <div className={styles.options}>
+        {options.map((opt) => (
+          <button
+            key={opt.id}
+            type="button"
+            className={styles.option}
+            onClick={() => onChoose(opt.id)}
+            disabled={opt.count === 0} // 沒有店的選項不能按（預防錯誤）
+          >
+            {opt.name}
+            <span className={styles.count}>{opt.count} 家</span>
+          </button>
+        ))}
+      </div>
+      {onBack && (
+        <button type="button" className={styles.textBtn} onClick={onBack}>
+          ← 上一題
+        </button>
+      )}
+    </motion.div>
   )
 }
 
