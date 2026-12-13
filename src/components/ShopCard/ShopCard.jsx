@@ -2,6 +2,7 @@ import { forwardRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { areaNames, categoryNames } from '../../data/shops'
 import { googleMapsUrl } from '../../utils/mapHelpers'
+import FoodprintButtons from '../FoodprintButtons/FoodprintButtons'
 import styles from './ShopCard.module.css'
 
 // 店家卡片：點一下選取（地圖會飛過去），選取時展開詳細資訊
@@ -67,7 +68,7 @@ const ShopCard = forwardRef(function ShopCard({ shop, active, onSelect }, ref) {
               <a href={googleMapsUrl(shop)} target="_blank" rel="noreferrer" className={styles.gmaps}>
                 在 Google Maps 開啟
               </a>
-              {/* 之後接上 Firebase：收藏、評論、發起揪團 */}
+              <FoodprintButtons shopId={shop.id} />
             </div>
           </motion.div>
         )}
