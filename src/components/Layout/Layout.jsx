@@ -31,7 +31,6 @@ export default function Layout() {
       </main>
 
       <footer className={styles.footer}>
-        <p>北教大美食地圖｜前端工程設計進階 期末專題</p>
         <p className={styles.footerNote}>店家資訊以實際營業狀況為準</p>
       </footer>
 
