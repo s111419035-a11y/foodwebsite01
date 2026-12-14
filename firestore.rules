@@ -12,7 +12,7 @@ service cloud.firestore {
       allow create: if request.auth != null && request.auth.uid == uid;
       allow read: if false;
     }
-    // React 版：每個使用者自己的資料（收藏、打卡、我的評論），只有本人能讀寫
+    // React 版：每個使用者自己的資料（收藏、打卡、myReviews 我的評論），只有本人能讀寫
     match /users/{uid}/{document=**} {
       allow read, write: if request.auth != null && request.auth.uid == uid;
     }
@@ -25,6 +25,48 @@ service cloud.firestore {
         && request.resource.data.text is string
         && request.resource.data.text.size() <= 200;
       allow delete: if request.auth != null && request.auth.uid == uid;
+    }
+    // 首頁人氣排行用 collectionGroup('reviews') 一次讀所有店家的評論
+    match /{path=**}/reviews/{uid} {
+      allow read: if true;
+    }
+
+    // React 版：揪團（大家都能看）
+    match /groups/{groupId} {
+      allow read: if true;
+      // 發起：發起人要是自己，而且一開始成員只有自己；人數 2～10、備註最多 100 字
+      allow create: if request.auth != null
+        && request.resource.data.hostUid == request.auth.uid
+        && request.resource.data.memberUids == [request.auth.uid]
+        && request.resource.data.meetAt is timestamp
+        && request.resource.data.maxPeople is int
+        && request.resource.data.maxPeople >= 2 && request.resource.data.maxPeople <= 10
+        && request.resource.data.note is string && request.resource.data.note.size() <= 100;
+      // 加入／退出：只能改成員名單、只能加入或移除自己、不能超過人數、發起人不能被移除
+      allow update: if request.auth != null
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members', 'memberUids'])
+        && request.resource.data.memberUids.toSet().difference(resource.data.memberUids.toSet()).hasOnly([request.auth.uid])
+        && resource.data.memberUids.toSet().difference(request.resource.data.memberUids.toSet()).hasOnly([request.auth.uid])
+        && request.resource.data.memberUids.size() <= resource.data.maxPeople
+        && request.resource.data.memberUids.hasAny([resource.data.hostUid]);
+      // 刪除：發起人可以取消；集合時間過了 30 分鐘，任何登入的人都可以清掉
+      allow delete: if request.auth != null
+        && (resource.data.hostUid == request.auth.uid
+          || resource.data.meetAt < request.time - duration.value(30, 'm'));
+
+      // 揪團留言
+      match /comments/{commentId} {
+        allow read: if true;
+        allow create: if request.auth != null
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 200;
+        // 刪除：自己的留言；或揪團的發起人、揪團已過期時（刪揪團前會先刪留言）
+        allow delete: if request.auth != null
+          && (resource.data.uid == request.auth.uid
+            || get(/databases/$(database)/documents/groups/$(groupId)).data.hostUid == request.auth.uid
+            || get(/databases/$(database)/documents/groups/$(groupId)).data.meetAt < request.time - duration.value(30, 'm'));
+      }
     }
   }
 }
