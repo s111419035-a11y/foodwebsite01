@@ -1,0 +1,30 @@
+// Firestore 安全規則（備份在這裡，實際要貼到 Firebase 主控台 → Firestore → 規則 → 發布）
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 期中版網站：投票（大家都能看，只能改自己的票）
+    match /votes/{uid} {
+      allow read: if true;
+      allow write: if request.auth != null && request.auth.uid == uid;
+    }
+    // 期中版網站：意見回饋（只能新增，不能讀）
+    match /feedback/{uid}/items/{id} {
+      allow create: if request.auth != null && request.auth.uid == uid;
+      allow read: if false;
+    }
+    // React 版：每個使用者自己的資料（收藏、打卡、我的評論），只有本人能讀寫
+    match /users/{uid}/{document=**} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+    // React 版：店家評論（大家都能看；只能寫自己的那一則，星等 1～5、留言最多 200 字）
+    match /shops/{shopId}/reviews/{uid} {
+      allow read: if true;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.rating is int
+        && request.resource.data.rating >= 1 && request.resource.data.rating <= 5
+        && request.resource.data.text is string
+        && request.resource.data.text.size() <= 200;
+      allow delete: if request.auth != null && request.auth.uid == uid;
+    }
+  }
+}

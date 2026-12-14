@@ -122,3 +122,14 @@ a.itemName:hover,
   background: var(--color-yellow);
   border-radius: var(--radius-pill);
 }
+
+/* 我的評論：店名＋星星一行，留言在下面 */
+.review {
+  border-bottom: 1px solid var(--color-cream);
+  padding-bottom: 8px;
+}
+
+.review .item {
+  border-bottom: none;
+  padding-bottom: 0;
+}
