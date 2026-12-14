@@ -1,6 +1,8 @@
 import { Link, useNavigate } from 'react-router-dom'
 import { useDispatch } from 'react-redux'
-import { setArea } from '../../store/filterSlice'
+import { setArea, resetFilter } from '../../store/filterSlice'
+import { shops, areaNames } from '../../data/shops'
+import { useRanking } from '../../hooks/useReviews'
 import { motion } from 'framer-motion'
 import angelPig from '../../assets/angel-pig.webp'
 import devilPig from '../../assets/devil-pig.webp'
@@ -17,6 +19,14 @@ export default function Home() {
   const dispatch = useDispatch()
   const navigate = useNavigate()
 
+  const { ranking, isLoading, isError } = useRanking(5)
+
+  // 點排行的店：清掉篩選，帶著店家 id 跳到地圖頁
+  const goShop = (shopId) => {
+    dispatch(resetFilter())
+    navigate('/map', { state: { shopId } })
+  }
+
   // 點區域：先把篩選條件存進 Redux，再跳到地圖頁
   const goArea = (areaId) => {
     dispatch(setArea(areaId))
@@ -28,7 +38,7 @@ export default function Home() {
       <section className={styles.hero}>
         <div className={styles.heroText}>
           <h1>今天吃什麼？交給豬豬決定</h1>
-          <p className={styles.sub}>北教大周邊 60 多家店，一張地圖找齊</p>
+          <p className={styles.sub}>北教大周邊 100 多家店，一張地圖找齊</p>
           <div className={styles.actions}>
             <Link to="/random" className={styles.primary}>
               開始抽店
@@ -75,7 +85,38 @@ export default function Home() {
 
       <section className={styles.section}>
         <h2>校內人氣排行</h2>
-        <p className={styles.placeholder}>接上 Firebase 後顯示打卡與評分最高的店家</p>
+        {isLoading && <p className={styles.placeholder}>讀取排行中…</p>}
+        {isError && <p className={styles.placeholder}>排行讀取失敗，請稍後再試</p>}
+        {!isLoading && !isError && ranking.length === 0 && (
+          <p className={styles.placeholder}>還沒有人評分，去美食地圖幫店家打星星，就會出現在這裡！</p>
+        )}
+        <ol className={styles.ranking}>
+          {ranking.map((item, i) => {
+            const shop = shops.find((s) => s.id === item.shopId)
+            if (!shop) return null
+            return (
+              <motion.li
+                key={item.shopId}
+                // 一個接一個滑進來
+                initial={{ opacity: 0, x: -20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: i * 0.08 }}
+              >
+                <button type="button" className={styles.rankItem} onClick={() => goShop(shop.id)}>
+                  <span className={`${styles.rankNo} ${i < 3 ? styles.top : ''}`}>{i + 1}</span>
+                  <span className={styles.rankName}>
+                    {shop.name}
+                    <span className={styles.rankArea}>{areaNames[shop.area]}</span>
+                  </span>
+                  <span className={styles.rankScore}>
+                    ★ {item.average}
+                    <span className={styles.rankArea}>{item.count} 則</span>
+                  </span>
+                </button>
+              </motion.li>
+            )
+          })}
+        </ol>
       </section>
     </div>
   )

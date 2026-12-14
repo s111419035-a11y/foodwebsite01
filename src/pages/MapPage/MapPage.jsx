@@ -1,4 +1,5 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import { useSelector } from 'react-redux'
 import { AnimatePresence, motion } from 'framer-motion'
 import { shops } from '../../data/shops'
@@ -12,8 +13,20 @@ const areaOrder = ['lane118', 'opposite', 'cafeteria', 'techStation']
 
 export default function MapPage() {
   const { category, area } = useSelector((state) => state.filter) // Redux：篩選條件
-  const [selectedId, setSelectedId] = useState(null) // useState：目前選到哪家店
+  // 從首頁排行點進來時，網址會帶著 state.shopId，一進來就選好那家店
+  const location = useLocation()
+  const [selectedId, setSelectedId] = useState(location.state?.shopId ?? null) // useState：目前選到哪家店
   const cardRefs = useRef({})
+
+  // 帶著店家進來時，捲到那張卡片
+  useEffect(() => {
+    const id = location.state?.shopId
+    if (!id) return
+    const timer = setTimeout(() => {
+      cardRefs.current[id]?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    }, 400)
+    return () => clearTimeout(timer)
+  }, [location.state])
 
   // 先把同位置的店錯開，再依區域排序（只算一次）
   const allShops = useMemo(
