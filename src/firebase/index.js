@@ -1,13 +1,17 @@
 import { initializeApp } from 'firebase/app'
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut } from 'firebase/auth'
-import { getFirestore } from 'firebase/firestore'
+import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager } from 'firebase/firestore'
 import { firebaseConfig } from './config'
 
 // 啟動 Firebase
 const app = initializeApp(firebaseConfig)
 
 export const auth = getAuth(app) // 帳號登入
-export const db = getFirestore(app) // 資料庫（之後存收藏、評論、打卡、揪團）
+// 資料庫（收藏、評論、打卡、揪團）
+// persistentLocalCache：把讀過的資料存在瀏覽器裡，沒網路時也能看到上次的資料（PWA 離線用）
+export const db = initializeFirestore(app, {
+  localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }),
+})
 
 const provider = new GoogleAuthProvider()
 provider.setCustomParameters({ prompt: 'select_account' }) // 每次都讓使用者選帳號

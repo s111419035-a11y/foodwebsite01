@@ -91,24 +91,23 @@ src/
 - s086「樂食堂」（臥龍街11號日式餐廳，期中曾記為「樂野」）與 s113「LEEYE 樂野」（和平東路三段4號咖啡廳）是不同店家。
 - 學校對面的 s063 米卡盒餐與學餐裡的 s079 米卡盒餐是兩家不同的分店。
 
-## 目前進度
+## 目前進度（2026-12-14）
 
-已完成（尚未經使用者回報在瀏覽器實際跑過，第一次執行要留意錯誤）：
-- 專案骨架、五個路由、導覽列與底部 tab、換頁動畫
-- 首頁雛形（Hero、區域入口會設定 Redux 篩選後跳到地圖）
-- 美食地圖頁（Leaflet 地圖、分類與區域篩選、圖釘小視窗、清單卡片展開、Framer Motion layout animation、RWD）
-- Google 登入程式（LoginButton、UserMenu、useAuthListener、Foodprint 頁的登入前後畫面）
+網站已上線：https://s111419035-a11y.github.io/foodwebsite01/（期中版在 `/midterm/`）。push 到 `react` 分支會由 `.github/workflows/deploy.yml` 自動建置部署。
 
-待辦：
-1. **使用者要先在 Firebase 後台**啟用 Google 登入、把 `firebaseConfig` 貼進 `src/firebase/config.js`（目前是「請貼上…」佔位）
-2. Firestore：收藏、星等評分與留言、打卡（用 react-query）
-3. 「吃什麼？」抽店頁：類別選擇、天使豬／惡魔豬／聖廚動畫、登入後排除店家或只抽收藏
-4. 揪團頁（規則見上方）
-5. Foodprint 頁接上真實資料、地圖解鎖進度
-6. 首頁人氣排行（依打卡與評分）
-7. PWA（vite-plugin-pwa）
-8. Git 初始化、推上 GitHub、部署 GitHub Pages；並把 `s111419035-a11y.github.io` 加進 Firebase 授權網域
-9. 企劃書中提過可加的差異化功能（尚未決定）：下課倒數模式、學生專屬標籤
+已完成：
+- 五個頁面、導覽列與底部 tab、換頁動畫、RWD
+- Google 登入（Firebase foodmap-d50e3）
+- 美食地圖：Leaflet、篩選、收藏、打卡、星等與評論
+- 吃什麼？：先問類別與區域 → 天使豬惡魔豬吵架 → 聖廚公布；這間不要、只抽我的收藏
+- 揪團：發起、加入／退出、取消、留言、集合時間過 30 分鐘自動刪除
+- Foodprint：解鎖進度、收藏、打卡、我的評論
+- 首頁：吉祥物動畫（`PigDuo`）、人氣排行（評論平均星等前五名）
+- PWA（vite-plugin-pwa）、Firestore 離線快取、離線提示
+
+Firestore 資料結構與安全規則見 `firestore.rules`（改規則後要貼到 Firebase 主控台發布）。
+
+待辦（尚未決定）：下課倒數模式、學生專屬標籤
 
 ## 分工（二人一組）
 
