@@ -6,6 +6,8 @@ import { shops, areaNames, categoryNames } from '../../data/shops'
 import { googleMapsUrl } from '../../utils/mapHelpers'
 import { useFavorites } from '../../hooks/useFoodprint'
 import FoodprintButtons from '../../components/FoodprintButtons/FoodprintButtons'
+import angelPig from '../../assets/angel-pig.webp'
+import devilPig from '../../assets/devil-pig.webp'
 import styles from './Random.module.css'
 
 // 豬豬吵架時隨機說的台詞
@@ -239,9 +241,9 @@ function Question({ step, title, options, onChoose, onBack, extra }) {
       exit={{ opacity: 0, x: -40 }}
     >
       <div className={styles.pigs} aria-hidden="true">
-        <span className={styles.pig}>😇🐷</span>
+        <img src={angelPig} alt="" className={styles.pig} />
         <span className={styles.vs}>VS</span>
-        <span className={styles.pig}>😈🐷</span>
+        <img src={devilPig} alt="" className={styles.pig} />
       </div>
       <p className={styles.step}>{step}</p>
       <h2>{title}</h2>
@@ -293,13 +295,13 @@ function Fight() {
       exit={{ opacity: 0, scale: 1.2 }}
     >
       <div className={styles.fightRow} aria-hidden="true">
-        <motion.span
+        <motion.img
+          src={angelPig}
+          alt=""
           className={styles.pig}
           animate={{ x: [0, 40, 10, 50, 0], rotate: [0, 10, -10, 10, 0] }}
           transition={{ duration: 0.8, repeat: Infinity }}
-        >
-          😇🐷
-        </motion.span>
+        />
         {/* 煙塵：一直放大縮小、左右抖動 */}
         <motion.span
           className={styles.dust}
@@ -308,13 +310,13 @@ function Fight() {
         >
           💨💥💨
         </motion.span>
-        <motion.span
+        <motion.img
+          src={devilPig}
+          alt=""
           className={styles.pig}
           animate={{ x: [0, -40, -10, -50, 0], rotate: [0, -10, 10, -10, 0] }}
           transition={{ duration: 0.8, repeat: Infinity }}
-        >
-          😈🐷
-        </motion.span>
+        />
       </div>
       <div className={styles.lines}>
         <p className={styles.angelLine}>天使豬：{angelLine}</p>

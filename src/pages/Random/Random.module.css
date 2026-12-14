@@ -59,9 +59,9 @@
 }
 
 .pig {
-  font-size: 36px;
-  display: inline-block;
-  white-space: nowrap; /* 兩個 emoji 不要被拆成兩行 */
+  width: 96px;
+  height: auto;
+  display: block;
 }
 
 .vs {
@@ -73,6 +73,9 @@
   font-size: 30px;
   display: inline-block;
   white-space: nowrap;
+  position: relative;
+  z-index: 1; /* 煙塵蓋在兩隻豬上面 */
+  margin: 0 -24px; /* 讓兩隻豬靠近一點，看起來像打成一團 */
 }
 
 .lines {
@@ -252,7 +255,7 @@
   }
 
   .pig {
-    font-size: 64px;
+    width: 140px;
   }
 
   .dust {
