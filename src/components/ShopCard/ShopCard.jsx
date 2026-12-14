@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { areaNames, categoryNames } from '../../data/shops'
 import { googleMapsUrl } from '../../utils/mapHelpers'
 import FoodprintButtons from '../FoodprintButtons/FoodprintButtons'
+import Reviews from '../Reviews/Reviews'
 import styles from './ShopCard.module.css'
 
 // 店家卡片：點一下選取（地圖會飛過去），選取時展開詳細資訊
@@ -70,6 +71,8 @@ const ShopCard = forwardRef(function ShopCard({ shop, active, onSelect }, ref) {
               </a>
               <FoodprintButtons shopId={shop.id} />
             </div>
+            {/* 卡片展開時才會出現，所以只有點開的店才會去讀評論 */}
+            <Reviews shopId={shop.id} />
           </motion.div>
         )}
       </AnimatePresence>

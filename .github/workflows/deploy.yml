@@ -1,0 +1,71 @@
+# 自動部署到 GitHub Pages
+# 每次 push 到 react 分支，GitHub 會自動：
+#   1. 建置 React 版（npm run build → dist 資料夾）
+#   2. 把 main 分支的期中版網站複製到 dist/midterm
+#   3. 把整個 dist 發布成網站
+# 網址：
+#   React 期末版 https://s111419035-a11y.github.io/foodwebsite01/
+#   期中版       https://s111419035-a11y.github.io/foodwebsite01/midterm/
+name: 部署到 GitHub Pages
+
+on:
+  push:
+    branches: [react]
+  workflow_dispatch: # 也可以在 GitHub 的 Actions 頁面手動按「Run workflow」
+
+# 發布網站需要的權限
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# 同時只跑一個部署，新的會等舊的跑完
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 取得 react 分支的程式
+        uses: actions/checkout@v4
+
+      - name: 取得 main 分支的期中版網站
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: midterm-src
+
+      - name: 安裝 Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: 安裝套件
+        run: npm ci
+
+      - name: 建置 React 版
+        run: npm run build
+
+      - name: 把期中版放進 dist/midterm
+        run: |
+          mkdir -p dist/midterm
+          rsync -a --exclude .git --exclude .github midterm-src/ dist/midterm/
+
+      - name: 上傳網站檔案
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: 發布到 GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

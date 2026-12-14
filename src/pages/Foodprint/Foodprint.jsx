@@ -5,6 +5,8 @@ import LoginButton from '../../components/LoginButton/LoginButton'
 import { shops, areaNames } from '../../data/shops'
 import { googleMapsUrl } from '../../utils/mapHelpers'
 import { useCheckins, useFavorites, useToggleFavorite } from '../../hooks/useFoodprint'
+import { useMyReviews } from '../../hooks/useReviews'
+import { Stars } from '../../components/Reviews/Reviews'
 import styles from './Foodprint.module.css'
 
 // 用店家 id 找店家資料
@@ -56,10 +58,7 @@ export default function Foodprint() {
         <Progress />
         <Favorites />
         <Checkins />
-        <section className={styles.card}>
-          <h2>我的評論與揪團</h2>
-          <p className={styles.note}>評論和揪團功能完成後顯示在這裡</p>
-        </section>
+        <MyReviews />
       </div>
     </div>
   )
@@ -162,6 +161,33 @@ function Checkins() {
           <li key={c.id} className={styles.item}>
             <span className={styles.itemName}>{shopById[c.shopId]?.name ?? '已移除的店家'}</span>
             <span className={styles.note}>{formatDate(c.date)}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+// 我的評論
+function MyReviews() {
+  const { reviews, isLoading, isError } = useMyReviews()
+
+  return (
+    <section className={styles.card}>
+      <h2>我的評論（{reviews.length}）</h2>
+      {isLoading && <p className={styles.note}>讀取中…</p>}
+      {isError && <p className={styles.note}>讀取失敗，請重新整理再試一次</p>}
+      {!isLoading && !isError && reviews.length === 0 && (
+        <p className={styles.note}>還沒有評論，在美食地圖點開店家就能打星星和留言</p>
+      )}
+      <ul className={styles.list}>
+        {reviews.map((r) => (
+          <li key={r.shopId} className={styles.review}>
+            <div className={styles.item}>
+              <span className={styles.itemName}>{shopById[r.shopId]?.name ?? '已移除的店家'}</span>
+              <Stars value={r.rating} />
+            </div>
+            {r.text && <p className={styles.note}>{r.text}</p>}
           </li>
         ))}
       </ul>
