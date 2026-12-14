@@ -1,0 +1,83 @@
+.duo {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: var(--space-1);
+  width: 100%;
+}
+
+.pigWrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 0 1 46%;
+}
+
+.pig {
+  width: 100%;
+  height: auto;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* 對話框的位置先留好高度，換句話時畫面才不會跳動 */
+.bubbleSlot {
+  min-height: 44px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  margin-bottom: 4px;
+}
+
+.bubble {
+  position: relative;
+  background: var(--color-white);
+  border: 2px solid var(--color-ink);
+  border-radius: var(--radius);
+  padding: 4px 12px;
+  font-family: var(--font-title);
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+/* 對話框下面的小三角形 */
+.bubble::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -8px;
+  transform: translateX(-50%);
+  border: 6px solid transparent;
+  border-top-color: var(--color-ink);
+}
+
+.dark {
+  background: var(--color-ink);
+  color: var(--color-yellow);
+}
+
+.vs {
+  align-self: center;
+  font-family: var(--font-title);
+  font-size: var(--fs-lg);
+}
+
+/* 大小 */
+.md .pigWrap {
+  max-width: 180px;
+}
+
+.sm .pigWrap {
+  max-width: 130px;
+}
+
+@media (min-width: 768px) {
+  .sm .pigWrap {
+    max-width: 150px;
+  }
+
+  .bubble {
+    font-size: 15px;
+  }
+}

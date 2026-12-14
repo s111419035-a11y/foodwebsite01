@@ -1,0 +1,199 @@
+.card {
+  list-style: none;
+  background: var(--color-white);
+  border: 2px solid transparent;
+  border-radius: var(--radius);
+  padding: var(--space-2);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow: hidden;
+}
+
+/* 自己有參加的揪團：黃色外框 */
+.joined {
+  border-color: var(--color-yellow);
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1);
+}
+
+.badge {
+  background: var(--color-cream);
+  color: var(--color-brown);
+  border-radius: var(--radius-pill);
+  padding: 2px 12px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* 已經到集合時間：粉紅色 */
+.now {
+  background: var(--color-pink);
+  color: var(--color-ink);
+}
+
+.time {
+  font-family: var(--font-title);
+}
+
+.shop {
+  font-size: var(--fs-md);
+}
+
+.shop a:hover {
+  text-decoration: underline;
+}
+
+.meta,
+.hint,
+.count {
+  color: var(--color-gray);
+  font-size: 14px;
+}
+
+.note {
+  color: var(--color-brown);
+}
+
+.members {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  flex-wrap: wrap;
+}
+
+/* 大頭貼疊在一起 */
+.avatars {
+  display: flex;
+}
+
+.avatars img,
+.avatars span {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 2px solid var(--color-white);
+  margin-left: -8px;
+  background: var(--color-yellow);
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  object-fit: cover;
+}
+
+.avatars :first-child {
+  margin-left: 0;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-top: 4px;
+}
+
+.primary,
+.secondary,
+.danger {
+  padding: 6px 16px;
+  border-radius: var(--radius-pill);
+  border: 2px solid var(--color-ink);
+  font-size: 14px;
+}
+
+.primary {
+  background: var(--color-ink);
+  color: var(--color-yellow);
+}
+
+.secondary {
+  background: var(--color-white);
+  color: var(--color-ink);
+}
+
+.danger {
+  background: #c0392b;
+  border-color: #c0392b;
+  color: var(--color-white);
+}
+
+.primary:disabled,
+.secondary:disabled,
+.danger:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.confirm {
+  font-size: 14px;
+  color: #c0392b;
+}
+
+.link {
+  margin-left: auto;
+  background: none;
+  border: none;
+  color: var(--color-brown);
+  font-size: 14px;
+}
+
+/* 留言區 */
+.commentsWrap {
+  overflow: hidden;
+}
+
+.comments {
+  border-top: 1px dashed rgba(34, 34, 34, 0.15);
+  padding-top: var(--space-1);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.commentList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 14px;
+}
+
+.remove {
+  background: none;
+  border: none;
+  color: var(--color-gray);
+  font-size: 12px;
+}
+
+.commentForm {
+  display: flex;
+  gap: 6px;
+}
+
+.commentForm input {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  font-size: 14px;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid rgba(34, 34, 34, 0.2);
+}
+
+.commentForm input:focus {
+  outline: none;
+  border-color: var(--color-yellow);
+}
+
+.error {
+  color: #c0392b;
+  font-size: 14px;
+}

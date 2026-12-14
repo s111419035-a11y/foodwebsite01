@@ -1,0 +1,13 @@
+/* 黏在導覽列下面，捲動時也看得到 */
+.banner {
+  position: sticky;
+  top: var(--nav-height);
+  z-index: 90;
+  margin: 0;
+  background: var(--color-pink);
+  color: var(--color-ink);
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.5;
+  padding: 6px var(--space-2);
+}

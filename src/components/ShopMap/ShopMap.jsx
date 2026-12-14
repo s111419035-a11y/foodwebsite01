@@ -22,6 +22,22 @@ function pinIcon(category, active) {
   })
 }
 
+// 地圖外框大小改變時（換頁動畫、手機轉向、RWD），通知 Leaflet 重新計算，
+// 不然 Leaflet 以為地圖是 0×0，底圖就不會載入，只剩灰白一片
+function AutoResize() {
+  const map = useMap()
+  useEffect(() => {
+    const observer = new ResizeObserver(() => map.invalidateSize())
+    observer.observe(map.getContainer())
+    const timer = setTimeout(() => map.invalidateSize(), 400) // 換頁動畫結束後再算一次
+    return () => {
+      observer.disconnect()
+      clearTimeout(timer)
+    }
+  }, [map])
+  return null
+}
+
 // 選到店家時，地圖飛過去
 function FlyToSelected({ shop }) {
   const map = useMap()
@@ -62,6 +78,7 @@ export default function ShopMap({ shops, selected, filterKey, onSelect, onDetail
           url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
           maxZoom={19}
         />
+        <AutoResize />
 
         {shops.map((shop) => (
           <Marker

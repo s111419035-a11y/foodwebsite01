@@ -8,11 +8,18 @@ import { useFavorites } from '../../hooks/useFoodprint'
 import FoodprintButtons from '../../components/FoodprintButtons/FoodprintButtons'
 import angelPig from '../../assets/angel-pig.webp'
 import devilPig from '../../assets/devil-pig.webp'
+import PigDuo from '../../components/PigDuo/PigDuo'
 import styles from './Random.module.css'
 
 // 豬豬吵架時隨機說的台詞
 const angelLines = ['吃健康一點啦！', '這間很好吃喔～', '聽我的準沒錯！']
 const devilLines = ['不要！吃那間！', '我要吃炸的！', '吵什麼，打一架！']
+
+// 選題時兩隻豬的對話
+const questionLines = [
+  ['angel', '慢慢選，不急～'],
+  ['devil', '快點選啦，好餓！'],
+]
 
 // 從陣列裡隨機挑一個
 function pickOne(list) {
@@ -32,6 +39,7 @@ export default function Random() {
 
   const [phase, setPhase] = useState('askCategory')
   const [result, setResult] = useState(null) // 抽到的店
+  const [winner, setWinner] = useState('angel') // 哪隻豬吵贏了
   const [excluded, setExcluded] = useState([]) // 按過「這間不要」的店家 id
   const [onlyFav, setOnlyFav] = useState(false) // 是否只抽收藏的店
 
@@ -68,6 +76,7 @@ export default function Random() {
     clearTimeout(timerRef.current)
     timerRef.current = setTimeout(() => {
       setResult(pickOne(pool))
+      setWinner(pickOne(['angel', 'devil']))
       setPhase('result')
     }, fightTime)
   }
@@ -166,6 +175,18 @@ export default function Random() {
               exit={{ opacity: 0, scale: 0.9 }}
               transition={{ type: 'spring', stiffness: 260, damping: 18 }}
             >
+              {/* 吵贏的那隻豬跳出來 */}
+              <motion.div
+                className={styles.winner}
+                initial={{ y: 30, rotate: -15, opacity: 0 }}
+                animate={{ y: 0, rotate: [0, -10, 10, 0], opacity: 1 }}
+                transition={{ delay: 0.2, duration: 0.6 }}
+              >
+                <img src={winner === 'angel' ? angelPig : devilPig} alt="" className={styles.winnerPig} />
+                <span className={styles.winnerText}>
+                  {winner === 'angel' ? '天使豬吵贏了！' : '惡魔豬吵贏了！'}
+                </span>
+              </motion.div>
               <p className={styles.chef}>
                 <span aria-hidden="true">👨‍🍳</span> 聖廚宣布：今天就吃
               </p>
@@ -240,11 +261,7 @@ function Question({ step, title, options, onChoose, onBack, extra }) {
       animate={{ opacity: 1, x: 0 }}
       exit={{ opacity: 0, x: -40 }}
     >
-      <div className={styles.pigs} aria-hidden="true">
-        <img src={angelPig} alt="" className={styles.pig} />
-        <span className={styles.vs}>VS</span>
-        <img src={devilPig} alt="" className={styles.pig} />
-      </div>
+      <PigDuo size="sm" showVs lines={questionLines} />
       <p className={styles.step}>{step}</p>
       <h2>{title}</h2>
       <div className={styles.options}>

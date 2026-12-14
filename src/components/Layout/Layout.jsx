@@ -2,6 +2,7 @@ import { useLocation, useOutlet } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import NavBar from '../NavBar/NavBar'
 import BottomTab from '../BottomTab/BottomTab'
+import OfflineBanner from '../OfflineBanner/OfflineBanner'
 import useAuthListener from '../../hooks/useAuthListener'
 import styles from './Layout.module.css'
 
@@ -14,6 +15,7 @@ export default function Layout() {
   return (
     <div className={styles.app}>
       <NavBar />
+      <OfflineBanner />
 
       <main className={styles.main}>
         {/* 換頁動畫：舊頁面往上淡出，新頁面從下面淡入 */}
