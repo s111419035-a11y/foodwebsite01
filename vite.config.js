@@ -43,7 +43,7 @@ export default defineConfig({
           },
           {
             // 地圖圖磚：先用存過的，背景再更新；離線時看過的區域還看得到
-            urlPattern: /^https:\/\/[a-d]\.basemaps\.cartocdn\.com\/.*/,
+            urlPattern: /^https:\/\/tile\.openstreetmap\.org\/.*/,
             handler: 'StaleWhileRevalidate',
             options: {
               cacheName: 'map-tiles',

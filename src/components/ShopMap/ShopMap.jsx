@@ -72,10 +72,11 @@ export default function ShopMap({ shops, selected, filterKey, onSelect, onDetail
         className={styles.map}
         scrollWheelZoom
       >
-        {/* 免費底圖（OpenStreetMap + CARTO），用 CSS 調成米白色系 */}
+        {/* 免費底圖：OpenStreetMap 官方圖磚，不需要 API 金鑰，用 CSS 調成米白色系 */}
+        {/* （原本用的 CARTO 底圖後來改成要 API 金鑰，所以換掉） */}
         <TileLayer
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/">CARTO</a>'
-          url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
+          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 貢獻者'
+          url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
           maxZoom={19}
         />
         <AutoResize />

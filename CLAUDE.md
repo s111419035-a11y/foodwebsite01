@@ -49,7 +49,7 @@
   - `/me` Foodprint 美食足跡（需登入）：收藏、打卡紀錄、地圖解鎖進度、我的評論與揪團
 - **登入**：Firebase Authentication 的 Google 登入。Firebase 專案為期中用過的 `foodmap-d50e3`。
 - **資料庫**：Firestore（收藏、評論、打卡、揪團），讀寫用 react-query。
-- **地圖**：Leaflet + react-leaflet，底圖用免費的 CARTO light（OpenStreetMap），用 CSS filter 調成米白色。店家用真實座標；只有按「在 Google Maps 開啟」才跳轉 Google（用店名＋地址組搜尋網址，不用 API 金鑰）。不串 Google Maps API。
+- **地圖**：Leaflet + react-leaflet，底圖用 OpenStreetMap 官方圖磚（不需金鑰；CARTO 後來要 API 金鑰所以換掉），用 CSS filter 調成米白色。店家用真實座標；只有按「在 Google Maps 開啟」才跳轉 Google（用店名＋地址組搜尋網址，不用 API 金鑰）。不串 Google Maps API。
 - **期中的使用者偏好**：地圖上點圖釘只跳小視窗，按「詳細資訊」才捲到清單卡片，不要自動捲動。
 - 手機版用底部 tab 導覽（首頁｜地圖｜抽店｜揪團｜Foodprint），桌機用上方導覽列。
 
