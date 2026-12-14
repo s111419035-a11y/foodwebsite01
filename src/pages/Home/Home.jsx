@@ -4,8 +4,7 @@ import { setArea, resetFilter } from '../../store/filterSlice'
 import { shops, areaNames } from '../../data/shops'
 import { useRanking } from '../../hooks/useReviews'
 import { motion } from 'framer-motion'
-import angelPig from '../../assets/angel-pig.webp'
-import devilPig from '../../assets/devil-pig.webp'
+import PigDuo from '../../components/PigDuo/PigDuo'
 import styles from './Home.module.css'
 
 const areas = [
@@ -48,22 +47,9 @@ export default function Home() {
             </Link>
           </div>
         </div>
-        {/* 吉祥物：天使豬和惡魔豬，上下輕輕飄動 */}
+        {/* 吉祥物：天使豬和惡魔豬（動畫寫在 PigDuo 元件裡） */}
         <div className={styles.heroArt}>
-          <motion.img
-            src={angelPig}
-            alt="天使豬"
-            className={styles.pig}
-            animate={{ y: [0, -8, 0] }}
-            transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut' }}
-          />
-          <motion.img
-            src={devilPig}
-            alt="惡魔豬"
-            className={styles.pig}
-            animate={{ y: [0, -8, 0] }}
-            transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut', delay: 1.2 }}
-          />
+          <PigDuo />
         </div>
       </section>
 

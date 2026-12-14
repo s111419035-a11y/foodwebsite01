@@ -262,3 +262,22 @@
     font-size: 56px;
   }
 }
+
+/* 結果卡上方：吵贏的豬 */
+.winner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.winnerPig {
+  width: 56px;
+  height: auto;
+}
+
+.winnerText {
+  font-family: var(--font-title);
+  background: var(--color-cream);
+  border-radius: var(--radius-pill);
+  padding: 2px 12px;
+}
