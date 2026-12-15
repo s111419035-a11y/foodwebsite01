@@ -9,6 +9,7 @@ import FoodprintButtons from '../../components/FoodprintButtons/FoodprintButtons
 import angelPig from '../../assets/angel-pig.webp'
 import devilPig from '../../assets/devil-pig.webp'
 import PigDuo from '../../components/PigDuo/PigDuo'
+import PigFight from '../../components/PigFight/PigFight'
 import styles from './Random.module.css'
 
 // 豬豬吵架時隨機說的台詞
@@ -298,7 +299,7 @@ function Question({ step, title, options, onChoose, onBack, extra }) {
   )
 }
 
-// 吵架動畫：天使豬和惡魔豬衝向中間，打成一團煙塵
+// 吵架畫面：打架動畫（PigFight）＋兩隻豬的台詞
 function Fight() {
   // 用函式當初始值，台詞只在出場時抽一次，不會每次畫面更新都換
   const [angelLine] = useState(() => pickOne(angelLines))
@@ -311,30 +312,7 @@ function Fight() {
       animate={{ opacity: 1 }}
       exit={{ opacity: 0, scale: 1.2 }}
     >
-      <div className={styles.fightRow} aria-hidden="true">
-        <motion.img
-          src={angelPig}
-          alt=""
-          className={styles.pig}
-          animate={{ x: [0, 40, 10, 50, 0], rotate: [0, 10, -10, 10, 0] }}
-          transition={{ duration: 0.8, repeat: Infinity }}
-        />
-        {/* 煙塵：一直放大縮小、左右抖動 */}
-        <motion.span
-          className={styles.dust}
-          animate={{ scale: [1, 1.3, 0.9, 1.2, 1], x: [0, -6, 6, -4, 0] }}
-          transition={{ duration: 0.5, repeat: Infinity }}
-        >
-          💨💥💨
-        </motion.span>
-        <motion.img
-          src={devilPig}
-          alt=""
-          className={styles.pig}
-          animate={{ x: [0, -40, -10, -50, 0], rotate: [0, -10, 10, -10, 0] }}
-          transition={{ duration: 0.8, repeat: Infinity }}
-        />
-      </div>
+      <PigFight />
       <div className={styles.lines}>
         <p className={styles.angelLine}>天使豬：{angelLine}</p>
         <p className={styles.devilLine}>惡魔豬：{devilLine}</p>
