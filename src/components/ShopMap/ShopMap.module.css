@@ -108,3 +108,37 @@
   height: 10px;
   border-radius: 50%;
 }
+
+/* 放大時固定顯示的店名：小小的白底標籤 */
+.map :global(.leaflet-tooltip).label {
+  background: rgba(255, 255, 255, 0.92);
+  border: none;
+  border-radius: 6px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  padding: 1px 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--color-ink);
+}
+
+/* 拿掉 Leaflet 預設的小三角形 */
+.map :global(.leaflet-tooltip).label::before {
+  display: none;
+}
+
+/* 滑鼠移上去的店家資訊 */
+.map :global(.leaflet-tooltip).hoverTip {
+  display: flex;
+  flex-direction: column;
+  border: 2px solid var(--color-ink);
+  border-radius: 12px;
+  padding: 6px 10px;
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: #666;
+}
+
+.hoverTip strong {
+  color: var(--color-ink);
+  font-size: 14px;
+}
