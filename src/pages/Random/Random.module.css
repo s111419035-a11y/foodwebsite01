@@ -51,33 +51,6 @@
   gap: var(--space-2);
 }
 
-.pigs,
-.fightRow {
-  display: flex;
-  align-items: center;
-  gap: var(--space-1);
-}
-
-.pig {
-  width: 96px;
-  height: auto;
-  display: block;
-}
-
-.vs {
-  font-family: var(--font-title);
-  font-size: var(--fs-lg);
-}
-
-.dust {
-  font-size: 30px;
-  display: inline-block;
-  white-space: nowrap;
-  position: relative;
-  z-index: 1; /* 煙塵蓋在兩隻豬上面 */
-  margin: 0 -24px; /* 讓兩隻豬靠近一點，看起來像打成一團 */
-}
-
 .lines {
   display: flex;
   flex-direction: column;

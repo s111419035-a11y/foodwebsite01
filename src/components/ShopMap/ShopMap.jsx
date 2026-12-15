@@ -16,9 +16,10 @@ function ZoomWatcher({ onZoom }) {
   useEffect(() => onZoom(map.getZoom()), [map, onZoom]) // 一開始先回報一次
   return null
 }
+// 地圖可以拖動的範圍（比店家分布再大一點，放大時拖到邊邊才不會被彈回來）
 const BOUNDS = [
-  [25.0195, 121.539],
-  [25.0295, 121.551],
+  [25.017, 121.5355],
+  [25.032, 121.5545],
 ]
 
 // 圖釘：用 CSS 畫的小圓點，顏色依分類（正餐灰、飲料棕、甜點黃）
@@ -46,6 +47,40 @@ function AutoResize() {
       clearTimeout(timer)
     }
   }, [map])
+  return null
+}
+
+// 店名標籤避免重疊：由評分高的開始放，會跟已經放好的標籤疊到的就先藏起來
+// 每次縮放、拖動結束後重新計算
+function LabelCuller({ enabled }) {
+  const map = useMap()
+  useEffect(() => {
+    if (!enabled) return
+    const cull = () => {
+      const labels = [...map.getContainer().querySelectorAll('[data-label-rank]')].map((el) => ({
+        tooltip: el.closest('.leaflet-tooltip'),
+        rank: Number(el.dataset.labelRank),
+      }))
+      labels.sort((a, b) => b.rank - a.rank) // 評分高的優先顯示
+      const placed = []
+      labels.forEach(({ tooltip }) => {
+        if (!tooltip) return
+        tooltip.style.visibility = 'visible'
+        const r = tooltip.getBoundingClientRect()
+        const overlap = placed.some(
+          (p) => r.left < p.right + 2 && r.right > p.left - 2 && r.top < p.bottom + 1 && r.bottom > p.top - 1,
+        )
+        if (overlap) tooltip.style.visibility = 'hidden'
+        else placed.push(r)
+      })
+    }
+    const timer = setTimeout(cull, 50) // 等標籤畫出來再算
+    map.on('zoomend moveend', cull)
+    return () => {
+      clearTimeout(timer)
+      map.off('zoomend moveend', cull)
+    }
+  })
   return null
 }
 
@@ -83,6 +118,8 @@ export default function ShopMap({ shops, selected, filterKey, onSelect, onDetail
         minZoom={16}
         maxZoom={19}
         maxBounds={BOUNDS}
+        maxBoundsViscosity={1} // 拖到邊界就停住，不要彈回來
+        bounceAtZoomLimits={false} // 手機雙指放大超過最大時，不要彈回來
         className={styles.map}
         scrollWheelZoom
       >
@@ -112,7 +149,10 @@ export default function ShopMap({ shops, selected, filterKey, onSelect, onDetail
                 offset={[10, 0]}
                 className={styles.label}
               >
-                {shop.shortName || shop.name}
+                {/* data-label-rank：給 LabelCuller 判斷誰比較重要（選到的店最優先） */}
+                <span data-label-rank={selected?.id === shop.id ? 99 : shop.rating ?? 0}>
+                  {shop.shortName || shop.name}
+                </span>
               </Tooltip>
             ) : (
               // 還沒放大、而且是電腦：滑鼠移到圖釘上才顯示店家資訊
@@ -140,6 +180,7 @@ export default function ShopMap({ shops, selected, filterKey, onSelect, onDetail
         ))}
 
         <ZoomWatcher onZoom={setZoom} />
+        <LabelCuller enabled={showLabels} />
         <FlyToSelected shop={selected} />
         <FitToShops shops={shops} filterKey={filterKey} />
       </MapContainer>

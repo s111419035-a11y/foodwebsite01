@@ -1,0 +1,77 @@
+/* 舞台：豬和煙塵都用絕對定位疊在中間 */
+.stage {
+  position: relative;
+  width: 100%;
+  max-width: 360px;
+  height: 200px;
+  margin: 0 auto;
+}
+
+.pigWrap {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 110px;
+  margin: -60px 0 0 -55px; /* 讓豬的中心對到舞台中心，x 動畫再左右移 */
+  will-change: transform; /* 提示瀏覽器用 GPU 畫，動畫比較順 */
+}
+
+.pig {
+  display: block;
+  width: 100%;
+  height: auto;
+  will-change: transform;
+}
+
+/* 雲在豬的上面，但豬的頭會從雲上面探出來 */
+.angel,
+.devil {
+  z-index: 1;
+}
+
+.cloud {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  will-change: transform;
+}
+
+/* 一顆雲朵：米白色、咖啡色細邊，像漫畫裡的打架煙塵 */
+.puff {
+  position: absolute;
+  border-radius: 50%;
+  will-change: transform;
+}
+
+/* 外框層：比填色大一點點的咖啡色圓 */
+.outline {
+  background: #b98a60;
+}
+
+/* 填色層：米白色，右下角帶一點陰影比較立體 */
+.fill {
+  background: var(--color-cream);
+  box-shadow: inset -5px -6px 0 rgba(139, 94, 60, 0.12);
+}
+
+/* 四角星星 */
+.spark {
+  position: absolute;
+  z-index: 3;
+  width: 22px;
+  height: 22px;
+  margin: -11px 0 0 -11px;
+  background: var(--color-white);
+  clip-path: polygon(50% 0%, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0% 50%, 38% 38%);
+}
+
+@media (min-width: 768px) {
+  .stage {
+    height: 230px;
+  }
+
+  .pigWrap {
+    width: 130px;
+    margin: -70px 0 0 -65px;
+  }
+}
