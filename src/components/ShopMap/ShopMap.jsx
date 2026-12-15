@@ -1,10 +1,21 @@
-import { useEffect } from 'react'
-import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet'
+import { useEffect, useState } from 'react'
+import { MapContainer, TileLayer, Marker, Popup, Tooltip, useMap, useMapEvents } from 'react-leaflet'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import styles from './ShopMap.module.css'
 
 const CENTER = [25.0245, 121.5448] // 北教大周邊
+const LABEL_ZOOM = 18 // 放大到這個程度，圖釘旁直接顯示店名
+
+// 有沒有滑鼠（電腦 true、手機平板 false）：決定要不要用「移上去顯示」
+const canHover = typeof window !== 'undefined' && window.matchMedia('(hover: hover)').matches
+
+// 監聽地圖縮放，把目前的縮放等級告訴外面
+function ZoomWatcher({ onZoom }) {
+  const map = useMapEvents({ zoomend: () => onZoom(map.getZoom()) })
+  useEffect(() => onZoom(map.getZoom()), [map, onZoom]) // 一開始先回報一次
+  return null
+}
 const BOUNDS = [
   [25.0195, 121.539],
   [25.0295, 121.551],
@@ -61,6 +72,9 @@ function FitToShops({ shops, filterKey }) {
 }
 
 export default function ShopMap({ shops, selected, filterKey, onSelect, onDetail }) {
+  const [zoom, setZoom] = useState(17)
+  const showLabels = zoom >= LABEL_ZOOM
+
   return (
     <div className={styles.wrap}>
       <MapContainer
@@ -89,6 +103,28 @@ export default function ShopMap({ shops, selected, filterKey, onSelect, onDetail
             zIndexOffset={selected?.id === shop.id ? 1000 : 0}
             eventHandlers={{ click: () => onSelect(shop.id) }}
           >
+            {showLabels ? (
+              // 放大時：店名一直顯示在圖釘右邊（手機也看得到）
+              <Tooltip
+                key="label"
+                permanent
+                direction="right"
+                offset={[10, 0]}
+                className={styles.label}
+              >
+                {shop.shortName || shop.name}
+              </Tooltip>
+            ) : (
+              // 還沒放大、而且是電腦：滑鼠移到圖釘上才顯示店家資訊
+              canHover && (
+                <Tooltip key="hover" direction="top" offset={[0, -10]} className={styles.hoverTip}>
+                  <strong>{shop.name}</strong>
+                  <span>
+                    {[shop.type, shop.rating && `★ ${shop.rating}`].filter(Boolean).join('・')}
+                  </span>
+                </Tooltip>
+              )
+            )}
             <Popup>
               <div className={styles.popup}>
                 <strong>{shop.name}</strong>
@@ -103,6 +139,7 @@ export default function ShopMap({ shops, selected, filterKey, onSelect, onDetail
           </Marker>
         ))}
 
+        <ZoomWatcher onZoom={setZoom} />
         <FlyToSelected shop={selected} />
         <FitToShops shops={shops} filterKey={filterKey} />
       </MapContainer>
