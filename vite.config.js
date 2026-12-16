@@ -29,8 +29,8 @@ export default defineConfig({
       workbox: {
         // 網站本身的檔案全部先存起來（離線也能開）
         globPatterns: ['**/*.{js,css,html,webp,png,svg}'],
-        // 期中版放在 /midterm/，不要被 React 版接管
-        navigateFallbackDenylist: [/\/midterm\//],
+        // 期中版和舊網址轉址頁不要被 PWA 換成首頁
+        navigateFallbackDenylist: [/\/midterm\//, /\/(map|oracle|rank|404)\.html$/],
         runtimeCaching: [
           {
             // Google 字型：存起來就不用每次下載
