@@ -127,6 +127,66 @@
   border-color: var(--color-pink);
 }
 
+/* 下課倒數選項：黑底黃字，跟一般選項區分 */
+.rushOption {
+  grid-column: 1 / -1;
+  background: var(--color-ink);
+  border-color: var(--color-ink);
+  color: var(--color-yellow);
+}
+
+.rushOption .count {
+  color: var(--color-yellow);
+  opacity: 0.8;
+}
+
+/* 問題標題下面的小字說明 */
+.hint {
+  color: var(--color-brown);
+  font-size: 14px;
+  text-align: center;
+}
+
+/* 下課倒數的計時卡 */
+.rush {
+  margin: var(--space-1) auto;
+  padding: 10px 16px;
+  border-radius: var(--radius);
+  background: var(--color-ink);
+  color: var(--color-yellow);
+  text-align: center;
+  max-width: 280px;
+}
+
+/* 該往回走了：換成粉紅色提醒 */
+.rushLate {
+  background: var(--color-pink);
+  color: var(--color-ink);
+}
+
+.rushLabel {
+  font-size: 14px;
+}
+
+.rushClock {
+  font-family: var(--font-title);
+  font-size: 40px;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums; /* 數字等寬，倒數時不會左右跳 */
+}
+
+.rushNote {
+  font-size: 13px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 8px; /* 兩句話放得下就排一行，放不下就各自一行，不會從中間斷開 */
+}
+
+.rushNote span {
+  white-space: nowrap;
+}
+
 /* 結果卡 */
 .result {
   background: var(--color-white);

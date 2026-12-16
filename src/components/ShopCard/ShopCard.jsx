@@ -2,6 +2,8 @@ import { forwardRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { areaNames, categoryNames } from '../../data/shops'
 import { googleMapsUrl } from '../../utils/mapHelpers'
+import OpenBadge from '../OpenBadge/OpenBadge'
+import { tagsOf } from '../../utils/shopTags'
 import FoodprintButtons from '../FoodprintButtons/FoodprintButtons'
 import Reviews from '../Reviews/Reviews'
 import styles from './ShopCard.module.css'
@@ -9,6 +11,7 @@ import styles from './ShopCard.module.css'
 // 店家卡片：點一下選取（地圖會飛過去），選取時展開詳細資訊
 const ShopCard = forwardRef(function ShopCard({ shop, active, onSelect }, ref) {
   const meta = [shop.type, shop.price].filter(Boolean).join('・')
+  const tags = tagsOf(shop) // 學生專屬標籤
 
   return (
     <motion.li
@@ -32,6 +35,14 @@ const ShopCard = forwardRef(function ShopCard({ shop, active, onSelect }, ref) {
           <span className={styles.meta}>
             {areaNames[shop.area]}
             {meta && `・${meta}`}
+          </span>
+          <span className={styles.badgeRow}>
+            <OpenBadge hours={shop.hours} />
+            {tags.map((tag) => (
+              <span key={tag} className={styles.tag}>
+                {tag}
+              </span>
+            ))}
           </span>
         </span>
         {shop.rating && <span className={styles.rating}>★ {shop.rating}</span>}

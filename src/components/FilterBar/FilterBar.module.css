@@ -63,6 +63,18 @@
   box-shadow: 0 0 0 1px var(--color-ink);
 }
 
+.tag {
+  border-style: dashed; /* 虛線框：跟上面的分類、區域區分，表示可以複選 */
+  border-color: var(--color-brown);
+  color: var(--color-brown);
+}
+
+.tagOn {
+  border-style: solid;
+  background: var(--color-brown);
+  color: var(--color-white);
+}
+
 .count {
   color: var(--color-gray);
 }
