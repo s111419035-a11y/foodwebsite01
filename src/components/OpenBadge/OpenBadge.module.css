@@ -1,0 +1,28 @@
+/* 營業狀態小標籤 */
+.badge {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  line-height: 1.6;
+}
+
+/* 營業中：綠色 */
+.open {
+  background: #e3f4e1;
+  color: #2f7a2a;
+}
+
+/* 快打烊：橘色 */
+.soon {
+  background: #ffe7cc;
+  color: #a85a00;
+}
+
+/* 休息中：灰色 */
+.closed {
+  background: #eeeeee;
+  color: #777777;
+}

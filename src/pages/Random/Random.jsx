@@ -4,6 +4,10 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { setArea, setCategory } from '../../store/filterSlice'
 import { shops, areaNames, categoryNames } from '../../data/shops'
 import { googleMapsUrl } from '../../utils/mapHelpers'
+import { openStatus, formatMinutes } from '../../utils/openHours'
+import { tripMinutes, walkMinutes, EAT_MINUTES } from '../../utils/walk'
+import { useNow } from '../../hooks/useNow'
+import OpenBadge from '../../components/OpenBadge/OpenBadge'
 import { useFavorites } from '../../hooks/useFoodprint'
 import FoodprintButtons from '../../components/FoodprintButtons/FoodprintButtons'
 import angelPig from '../../assets/angel-pig.webp'
@@ -31,8 +35,23 @@ function pickOne(list) {
 const categoryOptions = [...Object.entries(categoryNames), ['all', '都可以']]
 const areaOptions = [...Object.entries(areaNames), ['all', '都可以']]
 
+// 下課倒數：下一堂課還剩幾分鐘（台灣大學的下課通常 10 分鐘，空堂或午休比較長）
+const rushOptions = [15, 20, 30, 45]
+
+// 趕時間的時候，這家店來不來得及？
+// 條件：現在有開、來回走路＋吃完的時間在 minutes 之內、而且吃完之前不會打烊
+function fitsRush(shop, minutes, now = new Date()) {
+  const status = openStatus(shop.hours, now)
+  if (!status || !status.open) return false // 沒開，或沒有營業時間資料（不確定就不推薦）
+  if (tripMinutes(shop) > minutes) return false
+  const nowMin = now.getHours() * 60 + now.getMinutes()
+  const doneMin = nowMin + walkMinutes(shop) + (EAT_MINUTES[shop.category] ?? 15)
+  return status.closesAt >= doneMin
+}
+
 // 「吃什麼？」抽店頁
 // 流程（phase）：askCategory 問想吃什麼 → askArea 問在哪一區 → fighting 豬豬吵架 → result 聖廚公布結果
+// 下課倒數模式：askCategory 選「趕時間」→ askTime 問還剩幾分鐘 → fighting → result（多一個倒數計時）
 export default function Random() {
   // 選的類別、區域存在 Redux，跟美食地圖共用（抽完去地圖頁也會是同樣的篩選）
   const dispatch = useDispatch()
@@ -43,6 +62,8 @@ export default function Random() {
   const [winner, setWinner] = useState('angel') // 哪隻豬吵贏了
   const [excluded, setExcluded] = useState([]) // 按過「這間不要」的店家 id
   const [onlyFav, setOnlyFav] = useState(false) // 是否只抽收藏的店
+  const [rush, setRush] = useState(null) // 下課倒數模式：還剩幾分鐘（null 代表不趕時間）
+  const [deadline, setDeadline] = useState(null) // 下一堂課開始的時間（Date）
 
   // 登入後才有收藏（沒登入時是空陣列）
   const { favorites } = useFavorites()
@@ -53,15 +74,18 @@ export default function Random() {
   const fightTime = reduceMotion ? 300 : 2200
 
   // 算出某個條件下有幾家店（沒被排除的）
-  // fav：是否只算收藏的店
-  const countShops = (cat, ar, fav = onlyFav) =>
-    shops.filter(
+  // fav：是否只算收藏的店；minutes：下課倒數模式還剩幾分鐘（null 代表不限）
+  const countShops = (cat, ar, fav = onlyFav, minutes = rush) => {
+    const now = new Date()
+    return shops.filter(
       (shop) =>
         (cat === 'all' || shop.category === cat) &&
         (ar === 'all' || shop.area === ar) &&
         (!fav || favorites.includes(shop.id)) &&
+        (minutes == null || fitsRush(shop, minutes, now)) &&
         !excluded.includes(shop.id),
     )
+  }
 
   // 目前條件下可以抽的店家
   const candidates = countShops(category, area)
@@ -85,14 +109,31 @@ export default function Random() {
   // 第一題選「只抽我的收藏」：不用再問區域，直接開抽
   const chooseFavorites = () => {
     setOnlyFav(true)
+    setRush(null)
     dispatch(setCategory('all'))
     dispatch(setArea('all'))
     draw(countShops('all', 'all', true))
   }
 
+  // 第一題選「下課倒數」：接著問還剩幾分鐘
+  const chooseRush = () => {
+    setOnlyFav(false)
+    dispatch(setCategory('all'))
+    dispatch(setArea('all'))
+    setPhase('askTime')
+  }
+
+  // 選完還剩幾分鐘，記下上課時間，直接開抽
+  const chooseTime = (minutes) => {
+    setRush(minutes)
+    setDeadline(new Date(Date.now() + minutes * 60 * 1000))
+    draw(countShops('all', 'all', false, minutes))
+  }
+
   // 第一題：選類別
   const chooseCategory = (id) => {
     setOnlyFav(false)
+    setRush(null)
     dispatch(setCategory(id))
     setPhase('askArea')
   }
@@ -114,6 +155,8 @@ export default function Random() {
   const restart = () => {
     setExcluded([])
     setOnlyFav(false)
+    setRush(null)
+    setDeadline(null)
     setResult(null)
     setPhase('askCategory')
   }
@@ -139,14 +182,38 @@ export default function Random() {
                 count: countShops(id, 'all', false).length,
               }))}
               onChoose={chooseCategory}
-              // 登入而且有收藏才出現「只抽我的收藏」
-              extra={
+              extras={[
+                // 下課倒數：只算現在有開、走得到的店
+                {
+                  name: '趕時間！下課倒數',
+                  count: countShops('all', 'all', false, Math.max(...rushOptions)).length,
+                  onClick: chooseRush,
+                  className: styles.rushOption,
+                },
+                // 登入而且有收藏才出現「只抽我的收藏」
                 favorites.length > 0 && {
                   name: '♥ 只抽我的收藏',
-                  count: countShops('all', 'all', true).length,
+                  count: countShops('all', 'all', true, null).length,
                   onClick: chooseFavorites,
-                }
-              }
+                  className: styles.favOption,
+                },
+              ].filter(Boolean)}
+            />
+          )}
+
+          {phase === 'askTime' && (
+            <Question
+              key="askTime"
+              step="2 / 2"
+              title="下一堂課還有多久？"
+              hint="只抽現在有開、來得及吃完走回學校的店"
+              options={rushOptions.map((min) => ({
+                id: min,
+                name: `${min} 分鐘`,
+                count: countShops('all', 'all', false, min).length,
+              }))}
+              onChoose={chooseTime}
+              onBack={() => setPhase('askCategory')}
             />
           )}
 
@@ -197,6 +264,9 @@ export default function Random() {
                 {result.type && `・${result.type}`}
               </p>
               {result.desc && <p className={styles.desc}>{result.desc}</p>}
+              {/* 下課倒數模式：倒數計時＋什麼時候要往回走 */}
+              {deadline && <RushInfo shop={result} deadline={deadline} />}
+              <OpenBadge hours={result.hours} />
               <ul className={styles.facts}>
                 {result.rating && <li>★ {result.rating}</li>}
                 {result.price && <li>{result.price}</li>}
@@ -239,7 +309,9 @@ export default function Random() {
       {/* 系統狀態能見度：讓使用者知道目前條件和排除了幾家 */}
       {phase === 'result' && (
         <p className={styles.status}>
-          {onlyFav
+          {rush
+            ? `下課倒數 ${rush} 分鐘`
+            : onlyFav
             ? '我的收藏'
             : `${category === 'all' ? '全部類別' : categoryNames[category]}・${
                 area === 'all' ? '全部區域' : areaNames[area]
@@ -253,8 +325,8 @@ export default function Random() {
 }
 
 // 問題卡：一個標題加一排選項按鈕，每個選項旁邊標出有幾家店
-// extra：額外的特別選項（例如「只抽我的收藏」），沒有就不顯示
-function Question({ step, title, options, onChoose, onBack, extra }) {
+// extras：額外的特別選項（例如「下課倒數」「只抽我的收藏」）；hint：標題下面的小字說明
+function Question({ step, title, hint, options, onChoose, onBack, extras = [] }) {
   return (
     <motion.div
       className={styles.question}
@@ -265,6 +337,7 @@ function Question({ step, title, options, onChoose, onBack, extra }) {
       <PigDuo size="sm" showVs lines={questionLines} />
       <p className={styles.step}>{step}</p>
       <h2>{title}</h2>
+      {hint && <p className={styles.hint}>{hint}</p>}
       <div className={styles.options}>
         {options.map((opt) => (
           <button
@@ -278,17 +351,18 @@ function Question({ step, title, options, onChoose, onBack, extra }) {
             <span className={styles.count}>{opt.count} 家</span>
           </button>
         ))}
-        {extra && (
+        {extras.map((extra) => (
           <button
+            key={extra.name}
             type="button"
-            className={`${styles.option} ${styles.favOption}`}
+            className={`${styles.option} ${extra.className ?? ''}`}
             onClick={extra.onClick}
             disabled={extra.count === 0}
           >
             {extra.name}
             <span className={styles.count}>{extra.count} 家</span>
           </button>
-        )}
+        ))}
       </div>
       {onBack && (
         <button type="button" className={styles.textBtn} onClick={onBack}>
@@ -318,5 +392,31 @@ function Fight() {
         <p className={styles.devilLine}>惡魔豬：{devilLine}</p>
       </div>
     </motion.div>
+  )
+}
+
+// 下課倒數資訊：距離上課還剩多久（每秒更新），以及最晚幾點要從店裡往回走
+function RushInfo({ shop, deadline }) {
+  const now = useNow(1000)
+  const leftSec = Math.max(0, Math.round((deadline - now) / 1000))
+  const walk = walkMinutes(shop)
+  // 最晚出發回學校的時間 = 上課時間 − 走回去的時間
+  const leaveAt = new Date(deadline.getTime() - walk * 60 * 1000)
+  const leaveText = formatMinutes(leaveAt.getHours() * 60 + leaveAt.getMinutes())
+  const mustGo = now >= leaveAt
+  const mm = String(Math.floor(leftSec / 60)).padStart(2, '0')
+  const ss = String(leftSec % 60).padStart(2, '0')
+
+  return (
+    <div className={`${styles.rush} ${mustGo ? styles.rushLate : ''}`}>
+      <p className={styles.rushLabel}>{leftSec === 0 ? '上課了！' : '距離上課還有'}</p>
+      <p className={styles.rushClock} aria-live="off">
+        {mm}:{ss}
+      </p>
+      <p className={styles.rushNote}>
+        <span>走路單程約 {walk} 分鐘</span>
+        <span>{mustGo ? '該往回走了！' : `最晚 ${leaveText} 要往回走`}</span>
+      </p>
+    </div>
   )
 }

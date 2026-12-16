@@ -2,6 +2,7 @@ import { forwardRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { areaNames, categoryNames } from '../../data/shops'
 import { googleMapsUrl } from '../../utils/mapHelpers'
+import OpenBadge from '../OpenBadge/OpenBadge'
 import FoodprintButtons from '../FoodprintButtons/FoodprintButtons'
 import Reviews from '../Reviews/Reviews'
 import styles from './ShopCard.module.css'
@@ -32,6 +33,9 @@ const ShopCard = forwardRef(function ShopCard({ shop, active, onSelect }, ref) {
           <span className={styles.meta}>
             {areaNames[shop.area]}
             {meta && `・${meta}`}
+          </span>
+          <span className={styles.badgeRow}>
+            <OpenBadge hours={shop.hours} />
           </span>
         </span>
         {shop.rating && <span className={styles.rating}>★ {shop.rating}</span>}

@@ -63,6 +63,15 @@
   font-size: 14px;
 }
 
+.badgeRow {
+  align-self: flex-start; /* 營業標籤只占文字的寬度，不要撐滿整行 */
+  margin-top: 4px;
+}
+
+.badgeRow:empty {
+  display: none; /* 沒有營業時間資料時不留空白 */
+}
+
 .rating {
   flex: 0 0 auto;
   color: var(--color-brown);
