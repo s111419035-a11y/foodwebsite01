@@ -64,8 +64,21 @@
 }
 
 .badgeRow {
-  align-self: flex-start; /* 營業標籤只占文字的寬度，不要撐滿整行 */
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
   margin-top: 4px;
+}
+
+/* 學生專屬標籤：咖啡色虛線小框 */
+.tag {
+  padding: 0 8px;
+  border: 1px dashed var(--color-brown);
+  border-radius: var(--radius-pill);
+  color: var(--color-brown);
+  font-size: 12px;
+  line-height: 1.6;
+  white-space: nowrap;
 }
 
 .badgeRow:empty {
