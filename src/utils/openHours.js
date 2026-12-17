@@ -8,6 +8,22 @@ const ALL_DAYS = [0, 1, 2, 3, 4, 5, 6]
 // JavaScript 的 getDay()：週日是 0、週一是 1 … 換成上面週一 0 的順序
 const toWeekIndex = (jsDay) => (jsDay + 6) % 7
 
+// 店家都在台北，所以一律用「台北時間」判斷，不管手機設定在哪個時區（出國或電腦時區設錯也不會算錯）
+const taipeiFormat = new Intl.DateTimeFormat('en-US', {
+  timeZone: 'Asia/Taipei',
+  weekday: 'short',
+  hour: 'numeric',
+  minute: 'numeric',
+  hourCycle: 'h23',
+})
+const WEEKDAY_JS = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 }
+
+// 某個時間點在台北是星期幾（週日 0）、當天第幾分鐘
+export function taipeiClock(date = new Date()) {
+  const parts = Object.fromEntries(taipeiFormat.formatToParts(date).map((p) => [p.type, p.value]))
+  return { day: WEEKDAY_JS[parts.weekday], minutes: Number(parts.hour) * 60 + Number(parts.minute) }
+}
+
 // 「週一至週五、週日」→ [0,1,2,3,4,6]
 function parseDays(text) {
   if (!text || text.includes('每日')) return ALL_DAYS
@@ -98,9 +114,10 @@ export function formatMinutes(min) {
 export function openStatus(hours, date = new Date()) {
   const week = parseHours(hours)
   if (!week) return null
-  const today = toWeekIndex(date.getDay())
+  const clock = taipeiClock(date)
+  const today = toWeekIndex(clock.day)
   const yesterday = (today + 6) % 7
-  const now = date.getHours() * 60 + date.getMinutes()
+  const now = clock.minutes
 
   // 今天的時段
   for (const [start, end] of week[today]) {

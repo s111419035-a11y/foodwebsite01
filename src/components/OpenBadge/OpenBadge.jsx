@@ -1,4 +1,4 @@
-import { openStatus, formatMinutes } from '../../utils/openHours'
+import { openStatus, formatMinutes, taipeiClock } from '../../utils/openHours'
 import { useNow } from '../../hooks/useNow'
 import styles from './OpenBadge.module.css'
 
@@ -14,7 +14,7 @@ export default function OpenBadge({ hours }) {
   }
 
   // 30 分鐘內就要關門：換成提醒的顏色
-  const nowMin = now.getHours() * 60 + now.getMinutes()
+  const nowMin = taipeiClock(now).minutes
   const soon = status.closesAt - nowMin <= 30
   return (
     <span className={`${styles.badge} ${soon ? styles.soon : styles.open}`}>

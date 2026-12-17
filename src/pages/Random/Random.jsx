@@ -4,7 +4,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { setArea, setCategory } from '../../store/filterSlice'
 import { shops, areaNames, categoryNames } from '../../data/shops'
 import { googleMapsUrl } from '../../utils/mapHelpers'
-import { openStatus, formatMinutes } from '../../utils/openHours'
+import { openStatus, formatMinutes, taipeiClock } from '../../utils/openHours'
 import { tripMinutes, walkMinutes, EAT_MINUTES } from '../../utils/walk'
 import { useNow } from '../../hooks/useNow'
 import OpenBadge from '../../components/OpenBadge/OpenBadge'
@@ -44,7 +44,7 @@ function fitsRush(shop, minutes, now = new Date()) {
   const status = openStatus(shop.hours, now)
   if (!status || !status.open) return false // 沒開，或沒有營業時間資料（不確定就不推薦）
   if (tripMinutes(shop) > minutes) return false
-  const nowMin = now.getHours() * 60 + now.getMinutes()
+  const nowMin = taipeiClock(now).minutes
   const doneMin = nowMin + walkMinutes(shop) + (EAT_MINUTES[shop.category] ?? 15)
   return status.closesAt >= doneMin
 }
@@ -402,7 +402,7 @@ function RushInfo({ shop, deadline }) {
   const walk = walkMinutes(shop)
   // 最晚出發回學校的時間 = 上課時間 − 走回去的時間
   const leaveAt = new Date(deadline.getTime() - walk * 60 * 1000)
-  const leaveText = formatMinutes(leaveAt.getHours() * 60 + leaveAt.getMinutes())
+  const leaveText = formatMinutes(taipeiClock(leaveAt).minutes)
   const mustGo = now >= leaveAt
   const mm = String(Math.floor(leftSec / 60)).padStart(2, '0')
   const ss = String(leftSec % 60).padStart(2, '0')
