@@ -83,3 +83,10 @@
     align-items: start;
   }
 }
+
+/* 桌機（1200px 以上）：三欄 */
+@media (min-width: 1200px) {
+  .list {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
