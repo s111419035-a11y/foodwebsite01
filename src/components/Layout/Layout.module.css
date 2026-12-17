@@ -34,3 +34,11 @@
     padding-bottom: var(--space-3);
   }
 }
+
+/* 桌機（1200px 以上）：內容區放寬，左右留白多一點 */
+@media (min-width: 1200px) {
+  .main {
+    max-width: 1280px;
+    padding: var(--space-4) var(--space-4);
+  }
+}
