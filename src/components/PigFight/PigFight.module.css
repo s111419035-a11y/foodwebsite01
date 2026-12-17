@@ -11,13 +11,13 @@
 .angelPeek {
   position: absolute;
   z-index: 1;
-  left: calc(50% - 108px);
-  top: calc(50% - 86px);
-  width: 108px;
+  left: calc(50% - 124px);
+  top: calc(50% - 100px);
+  width: 128px;
   height: auto;
-  /* 圖片右邊和下面是切開的地方，用漸層慢慢變透明，就不會看到一條直直的切線 */
-  -webkit-mask-image: linear-gradient(to right, #000 62%, transparent 92%);
-  mask-image: linear-gradient(to right, #000 62%, transparent 92%);
+  /* 圖片右邊是切開的地方，用漸層慢慢變透明；下緣則藏在左上那顆塵球後面 */
+  -webkit-mask-image: linear-gradient(to right, #000 60%, transparent 90%);
+  mask-image: linear-gradient(to right, #000 60%, transparent 90%);
   will-change: transform; /* 提示瀏覽器用 GPU 畫，動畫比較順 */
 }
 

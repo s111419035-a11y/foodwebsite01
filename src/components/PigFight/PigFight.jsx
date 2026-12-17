@@ -15,6 +15,8 @@ const puffs = [
   { x: 30, y: 52, size: 56, dur: 0.48 },
   { x: -88, y: 42, size: 40, dur: 0.36 },
   { x: 90, y: 44, size: 38, dur: 0.4 },
+  // 左上這顆專門蓋住天使豬耳朵圖片的下緣（切口）
+  { x: -80, y: -12, size: 66, dur: 0.42 },
 ]
 
 // 從灰塵團飛出去的小塵粒（往哪個方向飛、出發的時間差）
@@ -46,7 +48,7 @@ export default function PigFight() {
         alt=""
         className={styles.angelPeek}
         initial={{ y: 30, opacity: 0 }}
-        animate={{ y: [6, -10, 2, -6, 6], rotate: [-8, 4, -4, 6, -8], opacity: 1 }}
+        animate={{ y: [6, -6, 2, -4, 6], rotate: [-6, 3, -3, 4, -6], opacity: 1 }}
         transition={{
           y: { duration: 0.9, delay: 0.25, repeat: Infinity, ease: 'easeInOut' },
           rotate: { duration: 0.9, delay: 0.25, repeat: Infinity, ease: 'easeInOut' },
